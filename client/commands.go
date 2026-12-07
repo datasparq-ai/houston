@@ -52,7 +52,7 @@ func CreateKey(id, name, password string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf(key)
+	fmt.Printf("%s", key)
 	return nil
 }
 
