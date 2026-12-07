@@ -2,7 +2,7 @@
 # see docs/docker for more information
 
 # create a builder enviornment to create houston app
-FROM golang:1.23-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 WORKDIR /usr/src/houston
 
@@ -15,7 +15,7 @@ COPY . .
 RUN mkdir ./app && go build -v -o ./app ./...
 
 # copy complied houston app to fresh alpine image
-FROM alpine:3.17
+FROM alpine:3.25
 COPY --from=builder /usr/src/houston/app/* /usr/local/bin
 
 ENV HOUSTON_PORT=8000

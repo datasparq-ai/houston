@@ -36,6 +36,7 @@ go install github.com/swaggo/swag/cmd/swag@latest
 swag init -g api/router.go
 ```
 
+
 ## Upgrade Packages
 
 To upgrade Houston to a later version of go, first edit the mod file, then run:
@@ -51,4 +52,22 @@ To upgrade all packages required by the Houston module:
 ```bash
 go get -u 
 go mod tidy
+```
+
+
+## Publish Official Docker Images
+
+Build new official `houston` and `houston-redis` images, and publish to https://hub.docker.com/r/datasparq, with:
+
+```bash
+VERSION_TAG=0.8.1
+
+docker login
+docker build --platform linux/amd64 -f docker/houston/Dockerfile -t datasparq/houston .
+docker tag datasparq/houston:latest datasparq/houston:$VERSION_TAG
+docker push -a datasparq/houston
+
+docker build --platform linux/amd64 -f docker/houston-redis/Dockerfile -t datasparq/houston-redis .
+docker tag datasparq/houston-redis:latest datasparq/houston-redis:$VERSION_TAG
+docker push -a datasparq/houston-redis
 ```

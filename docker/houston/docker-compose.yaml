@@ -1,7 +1,4 @@
 # See docs/docker.md
-
-version: '3.9'
-
 services:
   houston:
     image: datasparq/houston:latest
