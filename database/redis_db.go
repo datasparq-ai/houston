@@ -78,7 +78,7 @@ func (d *RedisDatabase) Delete(key string, field string) bool {
 	if field != "" {
 		key += "|" + field
 	}
-	_, err := d.client.Del(d.ctx, key, field).Result()
+	_, err := d.client.Del(d.ctx, key).Result()
 	// result of 1 means one field was deleted
 	if err != nil {
 		fmt.Printf("failed to delete %v: %v\n", key, field)

@@ -32,7 +32,7 @@ func healthCheck(baseUrl string) error {
 		return fmt.Errorf("server health check response is not the expected format")
 	}
 	if healthCheckData.Message != "all systems green" {
-		return fmt.Errorf("server health check response is not the expected message, got: " + healthCheckData.Message)
+		return fmt.Errorf("%s", "server health check response is not the expected message, got: " + healthCheckData.Message)
 	}
 	return nil
 }
@@ -99,7 +99,7 @@ func (client *Client) postKey(reqBody model.Key) (string, error) {
 	responseBody, err := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK {
 		if err != nil {
-			return "", handleInvalidResponse(err)
+			return "", handleInvalidResponse(err, resp.Body)
 		}
 		return "", handleErrorResponse(responseBody)
 	}
