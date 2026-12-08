@@ -60,7 +60,7 @@ go mod tidy
 Build new official `houston` and `houston-redis` images, and publish to https://hub.docker.com/r/datasparq, with:
 
 ```bash
-VERSION_TAG=0.8.1
+VERSION_TAG=0.8.2
 
 docker login
 docker build --platform linux/amd64 -f docker/houston/Dockerfile -t datasparq/houston .

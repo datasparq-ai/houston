@@ -3,6 +3,8 @@
 .idea
 .DS_Store
 
+.github
+
 # redis
 *.rdb
 
