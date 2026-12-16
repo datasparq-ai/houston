@@ -309,7 +309,8 @@ func (a *API) CreateMissionFromPlan(key string, planNameOrPlan string, missionId
 			loopCounter := 0
 			for { // keep incrementing the number until we find a mission that doesn't already exist
 				usageInt = usageInt + 1
-				if usageInt > 500 {
+				// cap the number of IDs tried, counted from the starting point because usage can exceed 500
+				if loopCounter > 500 {
 					// this should be impossible because nobody would have this many missions at the same time
 					err := fmt.Errorf("couldn't create a mission because a new mission ID could not be generated")
 					log.Warnf("User couldn't create mission due to infinte loop. Key: %s", key)

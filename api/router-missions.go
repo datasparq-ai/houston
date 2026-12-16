@@ -183,10 +183,10 @@ func (a *API) PostMissionStage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// increment usage - ignore all errors
+	// increment usage - errors are ignored because this is a best-effort metric
 	usage, _ := a.db.Get(key, "u")
 	intUsage, _ := strconv.Atoi(usage)
-	a.db.Get(key, fmt.Sprintf("%v", intUsage+1))
+	a.db.Set(key, "u", strconv.Itoa(intUsage+1))
 
 	payload, _ := json.Marshal(res)
 	w.Header().Set("Content-Type", "application/json")
