@@ -8,7 +8,9 @@ package api
 import (
 	"encoding/json"
 	"github.com/datasparq-ai/houston/model"
+	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -95,4 +97,64 @@ func TestAPI_CompletedMissions(t *testing.T) {
 	}
 
 	api.DeleteKey(key)
+}
+
+// test that the key's usage count is incremented by stage updates made through the HTTP API, and that missions can
+// still be created when the usage-based mission ID is already taken
+func TestAPI_UsageIncrementsOnStageUpdate(t *testing.T) {
+
+	api := New("")
+
+	key, err := api.CreateKey("", "test-usage") // generate random key
+	if err != nil {
+		t.Fatalf("Could not create key")
+	}
+	defer api.DeleteKey(key) // clean up, even if the test fails
+
+	planBytes, _ := os.ReadFile("../tests/test_plan.json")
+	var plan model.Plan
+	json.Unmarshal(planBytes, &plan)
+	if err = api.SavePlan(key, plan); err != nil {
+		t.Fatalf("Failed to save plan")
+	}
+
+	missionId, err := api.CreateMissionFromPlan(key, "test-plan", "", nil)
+	if err != nil {
+		t.Fatalf("Failed to start a mission: %v", err)
+	}
+
+	// sends a stage update through the router so that the request handler (and its usage increment) is exercised
+	updateStage := func(state string) {
+		req := httptest.NewRequest("POST", "/api/v1/missions/"+missionId+"/stages/stage-1",
+			strings.NewReader(`{"state":"`+state+`"}`))
+		req.Header.Set("x-access-key", key)
+		rec := httptest.NewRecorder()
+		api.router.ServeHTTP(rec, req)
+		if rec.Code != 200 {
+			t.Fatalf("Stage update to '%s' returned status %v: %s", state, rec.Code, rec.Body.String())
+		}
+	}
+
+	updateStage("started")
+	if usage, _ := api.db.Get(key, "u"); usage != "1" {
+		t.Fatalf("Expected usage to be 1 after one stage update, got '%s'", usage)
+	}
+
+	updateStage("finished")
+	if usage, _ := api.db.Get(key, "u"); usage != "2" {
+		t.Fatalf("Expected usage to be 2 after two stage updates, got '%s'", usage)
+	}
+
+	// usage doesn't change between these creations, so they start their ID search from the same number
+	secondId, err := api.CreateMissionFromPlan(key, "test-plan", "", nil)
+	if err != nil {
+		t.Fatalf("Failed to start a second mission: %v", err)
+	}
+	thirdId, err := api.CreateMissionFromPlan(key, "test-plan", "", nil)
+	if err != nil {
+		t.Fatalf("Failed to start a third mission: %v", err)
+	}
+	if missionId == secondId || secondId == thirdId || missionId == thirdId {
+		t.Fatalf("Mission IDs are not unique: %s, %s, %s", missionId, secondId, thirdId)
+	}
 }
